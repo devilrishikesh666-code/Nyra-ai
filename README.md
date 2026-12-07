@@ -33,6 +33,9 @@ The included scene displays a stylized fallback avatar. To use a full anime-styl
 
 Choose a character with a tasteful futuristic outfit, such as a silver-trimmed black jacket or a sleek high-neck outfit. The 3D model needs a VRM-compatible humanoid rig for best results.
 
+### Lip-sync and expressions
+The avatar moves its mouth while Nyra speaks, blinks every few seconds, and changes expression: happy while speaking, surprised while listening, and a thoughtful head tilt plus lowered brows while thinking. With a VRM model these use the model's real `aa` / `ih` / `ou`, `blink`, `happy` and `surprised` blendshapes; the built-in fallback avatar uses a moving jaw, blinking eyes and eyebrows instead. Browser speech synthesis does not expose an audio stream, so the mouth follows a syllable-rate rhythm while speaking rather than the exact voice waveform.
+
 ## 4. Voice notes
 Speech output uses the voices installed in the visitor's browser/device. The selected voice and quality vary by operating system and browser. Browser speech recognition is not supported everywhere and generally requires HTTPS in production. For a consistent custom voice, connect a licensed text-to-speech provider through a server-side API route.
 

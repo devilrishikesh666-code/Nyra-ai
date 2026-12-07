@@ -98,7 +98,7 @@ export default function Home() {
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
           <div className="stage-glow" />
           <div className="stage-label stage-label-top">NYRA / AVATAR SYSTEM</div>
-          <AvatarScene speaking={speaking} listening={listening} />
+          <AvatarScene speaking={speaking} listening={listening} thinking={busy} />
           <div className="stage-label stage-label-bottom"><span>●</span> {speaking ? "SPEAKING" : listening ? "LISTENING" : busy ? "THINKING" : "READY"} <span className="label-divider">/</span> 3D PRESENCE</div>
           <div className="side-coordinate">35° 41' 22.2" N<br/>139° 41' 30.1" E</div>
         </div>

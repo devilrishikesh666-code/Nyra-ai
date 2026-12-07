@@ -9,3 +9,8 @@
 @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
 @media(max-width:1050px){.hero{grid-template-columns:.9fr 1.1fr;gap:1%;padding-top:5vh}.chat-panel{grid-column:1/-1;min-height:360px;max-width:650px;width:100%;justify-self:center}.messages{min-height:160px}.visual-stage{grid-column:2;grid-row:1;height:540px}.hero-copy{grid-column:1;grid-row:1}.hero-meta{margin-top:30px}}
 @media(max-width:650px){.topbar{height:68px;padding:0 5%}.top-status{display:none}.hero{display:flex;flex-direction:column;align-items:stretch;padding:42px 5% 30px;gap:12px}.hero-copy{margin:0}.hero h1{font-size:54px;margin:22px 0 14px}.intro{max-width:420px}.hero-meta{margin-top:22px}.visual-stage{height:440px;min-height:390px;margin-top:-8px}.chat-panel{min-height:380px;max-height:520px}.messages{min-height:180px}.footer{padding:0 5%;font-size:6px}.footer span:nth-child(2){display:none}.side-coordinate{right:2%}}
+
+/* Lip-sync + expression states: the avatar aura glows with Nyra's mood. */
+.avatar-canvas.is-speaking .avatar-aura{background:radial-gradient(ellipse,rgba(197,207,222,.38),transparent 70%)}
+.avatar-canvas.is-listening .avatar-aura{background:radial-gradient(ellipse,rgba(150,190,255,.34),transparent 70%)}
+.avatar-canvas.is-thinking .avatar-aura{background:radial-gradient(ellipse,rgba(190,170,255,.3),transparent 70%)}
