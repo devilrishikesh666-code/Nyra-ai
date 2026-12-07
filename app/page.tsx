@@ -5,6 +5,29 @@ import AvatarScene from "@/components/AvatarScene";
 
 type Message = { role: "user" | "assistant"; content: string };
 
+// Minimal typed shapes for the Web Speech API (no `any` needed).
+type SpeechRecognitionResultLike = { transcript: string };
+type SpeechRecognitionEventLike = {
+  results: ArrayLike<ArrayLike<SpeechRecognitionResultLike>>;
+};
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  start: () => void;
+};
+
+declare global {
+  interface Window {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  }
+}
+
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: "Hello. I'm Nyra. What would you like to explore today?" }
@@ -14,15 +37,28 @@ export default function Home() {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceOn, setVoiceOn] = useState(true);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
+
+  // Fix: voices load asynchronously in Chrome — getVoices() is often empty
+  // on first call. Listen for voiceschanged so speak() can pick a voice.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const loadVoices = () => setVoices(window.speechSynthesis.getVoices());
+    loadVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
+      window.speechSynthesis.cancel();
+    };
+  }, []);
 
   function speak(text: string) {
     if (!voiceOn || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
     const preferred = voices.find(v => /female|samantha|aria|jenny|zira|google.*english/i.test(v.name));
     if (preferred) utterance.voice = preferred;
     utterance.rate = 0.94;
@@ -47,9 +83,13 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next.slice(-12) })
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "The assistant couldn't respond.");
-      const answer = String(data.reply || "I couldn't create a response. Please try again.");
+      // Fix: a non-JSON error body used to crash response.json() with an
+      // unhandled rejection. Parse defensively instead.
+      const data = (await response.json().catch(() => null)) as { reply?: unknown; error?: unknown } | null;
+      if (!response.ok) throw new Error(typeof data?.error === "string" ? data.error : "The assistant couldn't respond.");
+      const answer = typeof data?.reply === "string" && data.reply
+        ? data.reply
+        : "I couldn't create a response. Please try again.";
       setMessages(prev => [...prev, { role: "assistant", content: answer }]);
       speak(answer);
     } catch (error) {
@@ -59,7 +99,7 @@ export default function Home() {
   }
 
   function startListening() {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setMessages(prev => [...prev, { role: "assistant", content: "Voice input isn't supported in this browser. Try Chrome, or type your message." }]);
       return;
@@ -71,7 +111,10 @@ export default function Home() {
     recognition.onstart = () => setListening(true);
     recognition.onend = () => setListening(false);
     recognition.onerror = () => setListening(false);
-    recognition.onresult = (event: any) => sendMessage(event.results[0][0].transcript);
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript;
+      if (transcript) sendMessage(transcript);
+    };
     recognition.start();
   }
 
@@ -124,7 +167,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="footer"><span>NYRA INTELLIGENCE © 2026</span><span>DESIGNED FOR CURIOSITY <b>✳</b></span><span>BLACK / SILVER EDITION</span></footer>
+      <footer className="footer"><span>NYRA INTELLIGENCE © 2026</span><span>MADE BY RISHIKESH SINGH</span><span>BLACK / SILVER EDITION</span></footer>
     </main>
   );
 }
